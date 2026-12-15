@@ -31,3 +31,13 @@ build/
 
 ### VS Code ###
 .vscode/
+
+
+### App-specific ###
+/uploads/
+.env
+application-local.properties
+*.log
+
+### OS ###
+.DS_Store

@@ -59,6 +59,11 @@ public class AuthUtil
                 .getPayload();
     }
 
+    public Long getUserIdFromToken(String token) {
+        Number id = extractAllClaims(token).get("userId", Number.class);
+        return id == null ? null : id.longValue();
+    }
+
     public Date getExpirationFromToken(String token) {
         return extractAllClaims(token).getExpiration();
     }

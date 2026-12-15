@@ -52,11 +52,11 @@ public class Task {
             message = "Link must start with http:// or https://")
     private String link;
 
-    @OneToOne(mappedBy = "task", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
     private TaskDetails taskDetails;
 
-    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL,orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
-    private List<Image> images = new ArrayList<>();
+    private List<Attachment> attachments = new ArrayList<>();
 }

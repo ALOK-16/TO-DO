@@ -2,6 +2,7 @@ package com.example.securityconfig;
 
 import com.example.entity.User;
 import com.example.repo.UserRepository;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -56,6 +57,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             {
                 User user = userRepository.findByUsername(username)
                         .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+                Long tokenUserId = authUtil.getUserIdFromToken(token);
+                if (tokenUserId != null && !user.getId().equals(tokenUserId)) {
+                    throw new JwtException("Token does not belong to this user");
+                }
 
                 UserDetail userDetail = new UserDetail(user);
 

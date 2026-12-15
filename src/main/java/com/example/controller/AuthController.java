@@ -3,6 +3,7 @@ package com.example.controller;
 import com.example.dto.LoginRequestDto;
 import com.example.dto.LoginResponseDto;
 import com.example.dto.RefreshRequestDto;
+import com.example.dto.RegisterRequestDto;
 import com.example.entity.RefreshToken;
 import com.example.entity.User;
 import com.example.securityconfig.AuthService;
@@ -10,9 +11,12 @@ import com.example.securityconfig.AuthUtil;
 import com.example.securityconfig.UserDetail;
 import com.example.service.RefreshTokenService;
 import com.example.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -35,12 +39,11 @@ public class AuthController
 
     //REGISTER-USER
     @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestBody User user)
+    public ResponseEntity<String> register(@Valid @RequestBody RegisterRequestDto request)
     {
-        User user1=userService.createUser(user);
-        return ResponseEntity.status(200).body("User Created Successfully");
+        userService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body("User Created Successfully");
     }
-
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto loginRequestDto)
@@ -63,6 +66,16 @@ public class AuthController
     public ResponseEntity<String> logoutAll(@RequestBody RefreshRequestDto request)
     {
         RefreshToken token=refreshTokenService.getByToken(request.getRefreshToken());
+
+        String username =
+                SecurityContextHolder.getContext()
+                        .getAuthentication()
+                        .getName();
+
+        if (!token.getUser().getUsername().equals(username)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("You cannot logout another user's sessions");
+        }
         refreshTokenService.invalidateAllUserTokens(token.getUser());
         return ResponseEntity.ok("Logged out All successfully");
     }

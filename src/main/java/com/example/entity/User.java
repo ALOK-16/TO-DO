@@ -59,4 +59,9 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL,orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<Task> tasks = new ArrayList<>();
+
+
+    @OneToMany(mappedBy ="user",cascade = CascadeType.ALL,orphanRemoval = true)
+    private List<RefreshToken> refreshTokens=new ArrayList<>();
+
 }
